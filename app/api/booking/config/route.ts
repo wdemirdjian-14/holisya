@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { getBookingSettings } from '@/lib/booking-server';
-import { PLANITY_URL } from '@/lib/config';
+import { PLANITY_URL, PLANITY_FORCED } from '@/lib/config';
 
 export async function GET() {
   try {
@@ -29,8 +29,8 @@ export async function GET() {
       allowOnlinePayment: (settings as any).allowOnlinePayment ?? false,
       cardExempt,
       maxAdvanceDays: settings.maxAdvanceDays,
-      planityMode: settings.planityMode,
-      planityUrl: settings.planityUrl || PLANITY_URL,
+      planityMode: PLANITY_FORCED || settings.planityMode,
+      planityUrl: PLANITY_FORCED ? PLANITY_URL : (settings.planityUrl || PLANITY_URL),
       services,
     });
   } catch (error: any) { console.error(error); return NextResponse.json({ enabled: false, subscriptionsEnabled: false, planityMode: false, planityUrl: PLANITY_URL, services: [] }); }

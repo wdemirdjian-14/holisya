@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Sparkles, Leaf, Heart, Star, Calendar, Gift, Users, ChevronRight, BookOpen } from 'lucide-react';
+import { ArrowRight, Sparkles, Leaf, Heart, Star, Calendar, Gift, Users, ChevronRight, BookOpen, MapPin, Navigation } from 'lucide-react';
 import { useInView } from 'react-intersection-observer';
 import GalleryCarousel from '@/components/gallery-carousel';
 import PlanityHeroBadge from '@/components/planity-hero-badge';
@@ -128,15 +128,45 @@ export default function HomeClient({ galleryPhotos = [], latestPosts = [], conte
             madérothérapie et coaching nutrition. Notre agenda est ouvert&nbsp;!
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 mt-7">
-            <Link href="/rendez-vous" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-[#b87d68] font-semibold rounded-lg hover:bg-white/90 transition-all shadow-lg">
-              <Calendar size={18} /> Réserver un créneau
-            </Link>
+            {planity.enabled ? (
+              <a href={planity.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-[#b87d68] font-semibold rounded-lg hover:bg-white/90 transition-all shadow-lg">
+                <Calendar size={18} /> Réserver sur Planity
+              </a>
+            ) : (
+              <Link href="/rendez-vous" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-[#b87d68] font-semibold rounded-lg hover:bg-white/90 transition-all shadow-lg">
+                <Calendar size={18} /> Réserver un créneau
+              </Link>
+            )}
             <span className="text-white/80 text-sm">16 Avenue Guillabert, 06600 Antibes</span>
           </div>
           <p className="text-white/70 text-xs sm:text-sm mt-6 border-t border-white/20 pt-5 max-w-xl mx-auto">
             Agenda de Paris (Boulogne-Billancourt) fermé à la réservation en ligne. Pour un soin à Paris,
             <a href={`tel:${BUSINESS.phone}`} className="underline font-medium hover:text-white"> contactez-nous directement</a>.
           </p>
+        </div>
+      </section>
+
+      {/* Plan d'accès — Antibes */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-[1100px] mx-auto px-4">
+          <div className="text-center mb-8">
+            <p className="text-[#AAB7A0] text-sm uppercase tracking-[0.2em] font-medium">Nous trouver</p>
+            <h2 className="font-playfair text-3xl md:text-4xl font-bold text-[#3B312D] mt-3">Plan d'accès — Antibes</h2>
+            <p className="text-[#3B312D]/60 mt-3 flex items-center justify-center gap-2"><MapPin size={16} className="text-[#C98F79]" />16 Avenue Guillabert, 06600 Antibes</p>
+          </div>
+          <div className="rounded-2xl overflow-hidden shadow-sm border border-[#3B312D]/5">
+            <iframe
+              title="Plan d'accès Holisya Antibes"
+              src="https://www.google.com/maps?q=16%20Avenue%20Guillabert%2C%2006600%20Antibes&output=embed"
+              width="100%" height="380" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+              style={{ border: 0, display: 'block' }} allowFullScreen />
+          </div>
+          <div className="text-center mt-6">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=16+Avenue+Guillabert+06600+Antibes" target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#C98F79] text-white text-sm font-medium rounded-lg hover:bg-[#b87d68] transition-colors">
+              <Navigation size={16} /> Obtenir l'itinéraire
+            </a>
+          </div>
         </div>
       </section>
 

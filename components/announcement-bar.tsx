@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Sparkles, X } from 'lucide-react';
+import { BookingLink } from '@/components/booking-mode';
 
 /**
  * Bandeau d'annonce épinglé en haut de toutes les pages publiques.
@@ -50,12 +50,11 @@ export default function AnnouncementBar() {
           <span className="font-semibold">Holisya ouvre à Antibes !</span>
           <span className="hidden sm:inline"> Soyez les premières à réserver votre soin.</span>
         </p>
-        <Link
-          href="/rendez-vous"
+        <BookingLink
           className="shrink-0 px-3 py-1 rounded-full bg-white text-[#b87d68] text-[12px] sm:text-[13px] font-semibold hover:bg-white/90 transition-colors whitespace-nowrap"
         >
           Réserver
-        </Link>
+        </BookingLink>
         <button onClick={close} aria-label="Fermer l'annonce" className="shrink-0 p-1 -mr-1 text-white/80 hover:text-white">
           <X size={16} />
         </button>
