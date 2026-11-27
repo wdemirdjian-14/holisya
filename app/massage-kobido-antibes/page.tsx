@@ -3,9 +3,9 @@ import { withSeoOverride } from '@/lib/seo/meta';
 
 export async function generateMetadata() {
   return withSeoOverride('/massage-kobido-antibes', {
-    title: 'Massage Kobido à Antibes (06)',
+    title: 'Massage Kobido à Antibes (06) — lifting naturel du visage',
     description:
-      "Massage du visage Kobido à Antibes : lifting naturel japonais, anti-âge et éclat du teint dans notre institut de bien-être, sur la Côte d'Azur. Réservez en ligne.",
+      "Massage du visage Kobido à Antibes : lifting naturel japonais, anti-âge et éclat du teint dans notre institut de bien-être. Antibes, Juan-les-Pins, Cannes, Sophia-Antipolis. Réservez en ligne.",
     alternates: { canonical: '/massage-kobido-antibes' },
   });
 }
@@ -36,6 +36,11 @@ export default function Page() {
         { q: "Combien de temps dure une séance à Antibes ?", a: "Un soin du visage Kobido dure environ 60 minutes. Nous proposons aussi une cure anti-âge en plusieurs séances pour des résultats durables, ainsi qu'un soin hybride drainage lymphatique + Kobido." },
         { q: "Le massage Kobido convient-il à toutes les peaux ?", a: "Oui. Le Kobido est un soin naturel et non invasif adapté à tous les types de peau. Lors du premier rendez-vous, nous adaptons la gestuelle et l'intensité à votre visage et à vos besoins." },
         { q: "Comment prendre rendez-vous à Antibes ?", a: "Directement en ligne sur cette page (bouton « Réserver un soin »), avec confirmation immédiate. Vous pouvez aussi nous contacter par e-mail." },
+      ]}
+      related={[
+        { href: '/massage-liftant-antibes', label: 'Massage liftant visage Antibes' },
+        { href: '/massage-japonais-antibes', label: 'Massage japonais visage Antibes' },
+        { href: '/drainage-lymphatique-antibes', label: 'Drainage lymphatique Antibes' },
       ]}
     />
   );

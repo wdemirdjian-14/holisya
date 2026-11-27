@@ -3,9 +3,9 @@ import { withSeoOverride } from '@/lib/seo/meta';
 
 export async function generateMetadata() {
   return withSeoOverride('/drainage-lymphatique-antibes', {
-    title: 'Drainage lymphatique à Antibes (06)',
+    title: 'Drainage lymphatique à Antibes (06) — jambes légères & détox',
     description:
-      "Drainage lymphatique manuel à Antibes : jambes légères, détox, anti-rétention d'eau et peau éclatante. Institut de bien-être sur la Côte d'Azur, réservation en ligne.",
+      "Drainage lymphatique manuel à Antibes : jambes légères, détox, anti-rétention d'eau, massage drainant du ventre et de la silhouette. Antibes, Juan-les-Pins, Cannes. Réservation en ligne.",
     alternates: { canonical: '/drainage-lymphatique-antibes' },
   });
 }
@@ -36,6 +36,11 @@ export default function Page() {
         { q: "Combien de temps dure une séance à Antibes ?", a: "Une séance de drainage lymphatique dure en général 60 minutes. Nous proposons aussi un soin hybride drainage + Kobido pour associer bien-être du corps et éclat du visage, ainsi que des cures en plusieurs séances." },
         { q: "À quelle fréquence faire un drainage lymphatique ?", a: "Pour un effet détox ou anti-jambes lourdes, une cure de plusieurs séances rapprochées donne les meilleurs résultats, puis un entretien régulier. Lors du premier rendez-vous, nous définissons ensemble le rythme adapté à vos objectifs." },
         { q: "Le drainage lymphatique convient-il à tout le monde ?", a: "C'est un soin doux et non invasif adapté à la plupart des personnes. Certaines contre-indications existent (problèmes veineux ou cardiaques sévères, infections…) : parlez-nous de votre situation à la prise de rendez-vous, nous adaptons ou vous orientons si besoin." },
+      ]}
+      related={[
+        { href: '/massage-kobido-antibes', label: 'Massage Kobido Antibes' },
+        { href: '/maderotherapie-antibes', label: 'Madérothérapie Antibes' },
+        { href: '/massage-liftant-antibes', label: 'Massage liftant visage Antibes' },
       ]}
     />
   );

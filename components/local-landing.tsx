@@ -15,10 +15,11 @@ export type LocalLandingProps = {
   reasons: { title: string; text: string }[];
   faq: { q: string; a: string }[];
   serviceType?: string;       // type de service pour le balisage schema.org
+  related?: { href: string; label: string }[]; // maillage interne (soins associés)
 };
 
 export default function LocalLanding(props: LocalLandingProps) {
-  const { path, city, eyebrow, h1, intro, locationNote, reasons, faq } = props;
+  const { path, city, eyebrow, h1, intro, locationNote, reasons, faq, related } = props;
   const serviceType = props.serviceType ?? 'Massage du visage Kobido';
   const url = `${SITE_URL}${path}`;
 
@@ -143,6 +144,22 @@ export default function LocalLanding(props: LocalLandingProps) {
             </div>
           </div>
         </section>
+
+        {/* Maillage interne : soins associés */}
+        {related && related.length > 0 && (
+          <section className="py-12 bg-white">
+            <div className="max-w-[900px] mx-auto px-4 text-center">
+              <h2 className="font-playfair text-xl sm:text-2xl font-bold text-[#3B312D] mb-6">Découvrez aussi</h2>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {related.map((r) => (
+                  <Link key={r.href} href={r.href} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#C98F79]/40 text-[#3B312D] text-sm hover:bg-[#C98F79]/10 transition-colors">
+                    <Sparkles size={14} className="text-[#C98F79]" />{r.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* CTA final */}
         <section className="py-16 bg-[#3B312D] text-center">
