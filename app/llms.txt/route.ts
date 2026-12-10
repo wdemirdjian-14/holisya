@@ -14,7 +14,7 @@ export async function GET() {
 
   const body = `# Holisya — Institut de bien-être féminin (Kobido, Antibes / Côte d'Azur)
 
-> ${BUSINESS.slogan}. Institut spécialisé dans le massage du visage japonais Kobido, le drainage lymphatique, la madérothérapie (Madero Sculpt) et le coaching nutrition. Situé au ${BUSINESS.streetAddress}, ${BUSINESS.postalCode} ${BUSINESS.city}, sur la Côte d'Azur (Juan-les-Pins, Biot, Cannes). Praticienne : ${BUSINESS.practitioner}. Sur rendez-vous, réservation en ligne. Un second salon existe à Boulogne-Billancourt (Paris), sur contact.
+> ${BUSINESS.slogan}. Institut spécialisé dans le massage du visage japonais Kobido, le drainage lymphatique, la madérothérapie (Madero Sculpt) et le coaching nutrition. Situé au ${BUSINESS.streetAddress}, ${BUSINESS.postalCode} ${BUSINESS.city}, sur la Côte d'Azur (Juan-les-Pins, Biot, Cannes). Praticienne : ${BUSINESS.practitioner}. Sur rendez-vous, réservation en ligne.
 
 ## Coordonnées
 - Adresse : ${BUSINESS.streetAddress}, ${BUSINESS.postalCode} ${BUSINESS.city}
@@ -32,7 +32,8 @@ export async function GET() {
 - [Drainage lymphatique à Antibes](${SITE_URL}/drainage-lymphatique-antibes)
 - [Madérothérapie (Madero Sculpt) à Antibes](${SITE_URL}/maderotherapie-antibes)
 - [Coaching nutrition à Antibes](${SITE_URL}/coaching-nutrition-antibes)
-- [Massage Kobido à Boulogne-Billancourt (Paris, sur contact)](${SITE_URL}/massage-kobido-boulogne-billancourt)
+- [Massage liftant du visage à Antibes](${SITE_URL}/massage-liftant-antibes)
+- [Massage japonais du visage à Antibes](${SITE_URL}/massage-japonais-antibes)
 - [Cartes cadeaux](${SITE_URL}/cartes-cadeaux)
 - [Blog bien-être](${SITE_URL}/blog) : conseils Kobido, self-care, drainage, nutrition.
 - [Témoignages](${SITE_URL}/temoignages)

@@ -55,10 +55,8 @@ export const BUSINESS = {
   ] as string[],
 
   // --- Salons (adresses affichées sur le site) ---
-  // Antibes = salon principal avec réservation en ligne. Paris = sur rendez-vous (agenda en ligne fermé).
   locations: [
     { name: 'Antibes', streetAddress: '16 Avenue Guillabert', postalCode: '06600', city: 'Antibes', comingSoon: false, primary: true, booking: true, note: 'Réservation en ligne ouverte' },
-    { name: 'Boulogne-Billancourt (Paris)', streetAddress: '66 Boulevard Jean Jaurès', postalCode: '92100', city: 'Boulogne-Billancourt', comingSoon: false, primary: false, booking: false, note: 'Agenda en ligne fermé — sur rendez-vous, nous contacter' },
   ] as { name: string; streetAddress: string; postalCode: string; city: string; comingSoon: boolean; primary?: boolean; booking?: boolean; note?: string }[],
 
   // Prestations phares (prix TTC) — alimentent le catalogue d'offres du balisage

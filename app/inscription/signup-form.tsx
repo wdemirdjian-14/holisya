@@ -82,12 +82,12 @@ export default function SignupForm() {
           <div>
             <label className="text-sm font-medium text-[#3B312D]/70">Code postal</label>
             <input type="text" inputMode="numeric" value={form.postalCode} onChange={(e: any) => update('postalCode', e.target?.value ?? '')}
-              className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" placeholder="92100" />
+              className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" placeholder="06600" />
           </div>
           <div className="col-span-2">
             <label className="text-sm font-medium text-[#3B312D]/70">Ville</label>
             <input type="text" value={form.city} onChange={(e: any) => update('city', e.target?.value ?? '')}
-              className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" placeholder="Boulogne-Billancourt" />
+              className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" placeholder="Antibes" />
           </div>
         </div>
         <div>

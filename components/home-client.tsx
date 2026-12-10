@@ -7,7 +7,6 @@ import { ArrowRight, Sparkles, Leaf, Heart, Star, Calendar, Gift, Users, Chevron
 import { useInView } from 'react-intersection-observer';
 import GalleryCarousel from '@/components/gallery-carousel';
 import PlanityHeroBadge from '@/components/planity-hero-badge';
-import { BUSINESS } from '@/lib/business';
 
 function CountUp({ end, suffix = '' }: { end: number; suffix?: string }) {
   const [count, setCount] = useState(0);
@@ -139,10 +138,6 @@ export default function HomeClient({ galleryPhotos = [], latestPosts = [], conte
             )}
             <span className="text-white/80 text-sm">16 Avenue Guillabert, 06600 Antibes</span>
           </div>
-          <p className="text-white/70 text-xs sm:text-sm mt-6 border-t border-white/20 pt-5 max-w-xl mx-auto">
-            Agenda de Paris (Boulogne-Billancourt) fermé à la réservation en ligne. Pour un soin à Paris,
-            <a href={`tel:${BUSINESS.phone}`} className="underline font-medium hover:text-white"> contactez-nous directement</a>.
-          </p>
         </div>
       </section>
 

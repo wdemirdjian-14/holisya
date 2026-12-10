@@ -6,9 +6,9 @@ import Footer from '@/components/footer';
 import { BUSINESS, SITE_URL } from '@/lib/business';
 
 export type LocalLandingProps = {
-  path: string;               // ex : '/massage-kobido-paris'
-  city: string;               // ex : 'Paris'
-  eyebrow: string;            // ex : 'Massage Kobido · Paris'
+  path: string;               // ex : '/massage-kobido-antibes'
+  city: string;               // ex : 'Antibes'
+  eyebrow: string;            // ex : 'Massage Kobido · Antibes'
   h1: string;
   intro: string[];            // paragraphes d'introduction (riches en mots-clés)
   locationNote: string;       // phrase sur l'accès / la proximité

@@ -44,7 +44,7 @@ export async function GET() {
 
   const body = `# Holisya — contenu complet pour moteurs et IA
 
-> ${BUSINESS.slogan}. Institut de bien-être féminin à ${BUSINESS.city} (${BUSINESS.postalCode}), aux portes de Paris. Spécialités : Kobido (lifting naturel japonais), drainage lymphatique, Madero Sculpt, coaching nutrition. Praticienne : ${BUSINESS.practitioner}.
+> ${BUSINESS.slogan}. Institut de bien-être féminin à ${BUSINESS.city} (${BUSINESS.postalCode}), sur la Côte d'Azur. Spécialités : Kobido (lifting naturel japonais), drainage lymphatique, Madero Sculpt, coaching nutrition. Praticienne : ${BUSINESS.practitioner}.
 
 ## Coordonnées
 - Adresse : ${BUSINESS.streetAddress}, ${BUSINESS.postalCode} ${BUSINESS.city}

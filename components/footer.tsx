@@ -4,7 +4,7 @@ import { getSiteContentMap } from '@/lib/site-content';
 import { BUSINESS } from '@/lib/business';
 
 export default async function Footer() {
-  const content = await getSiteContentMap(['footer.description', 'footer.signature', 'paris.hours']);
+  const content = await getSiteContentMap(['footer.description', 'footer.signature']);
   return (
     <footer className="bg-[#3B312D] text-white/80">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12">
@@ -14,7 +14,7 @@ export default async function Footer() {
             <p className="text-sm leading-relaxed text-white/60">{content['footer.description']}</p>
           </div>
           <div>
-            <h4 className="font-playfair text-lg font-semibold text-white mb-3">Nos salons</h4>
+            <h4 className="font-playfair text-lg font-semibold text-white mb-3">Notre salon</h4>
             <div className="space-y-3">
               {BUSINESS.locations.map((loc) => (
                 <div key={loc.name} className="text-sm text-white/60">
@@ -26,9 +26,6 @@ export default async function Footer() {
                   </p>
                   <p>{loc.streetAddress}</p>
                   <p>{loc.postalCode} {loc.city}</p>
-                  {!loc.primary && content['paris.hours'] && (
-                    <p className="text-xs text-white/45 mt-0.5 whitespace-pre-line">{content['paris.hours']}</p>
-                  )}
                 </div>
               ))}
             </div>
@@ -49,7 +46,8 @@ export default async function Footer() {
               <Link href="/drainage-lymphatique-antibes" className="block text-sm hover:text-[#C98F79] transition-colors">Drainage lymphatique Antibes</Link>
               <Link href="/maderotherapie-antibes" className="block text-sm hover:text-[#C98F79] transition-colors">Madérothérapie Antibes</Link>
               <Link href="/coaching-nutrition-antibes" className="block text-sm hover:text-[#C98F79] transition-colors">Coaching nutrition Antibes</Link>
-              <Link href="/massage-kobido-paris" className="block text-sm hover:text-[#C98F79] transition-colors">Massage Kobido Paris</Link>
+              <Link href="/massage-liftant-antibes" className="block text-sm hover:text-[#C98F79] transition-colors">Massage liftant Antibes</Link>
+              <Link href="/massage-japonais-antibes" className="block text-sm hover:text-[#C98F79] transition-colors">Massage japonais Antibes</Link>
             </div>
           </div>
           <div>
