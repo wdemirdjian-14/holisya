@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
 
 // Envoie la carte (destinataire, ou à défaut acheteur). Retourne l'email utilisé ou null.
 async function sendCardEmail(card: any): Promise<string | null> {
-  const to = card?.recipientEmail || card?.purchasedBy?.email || '';
+  const to = card?.recipientEmail || card?.purchasedBy?.email || card?.purchaserEmail || '';
   if (!to) return null;
   await sendNotificationEmail({
     subject: 'Votre carte cadeau Holisya 🎁',

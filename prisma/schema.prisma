@@ -129,8 +129,9 @@ model GiftCard {
   code            String         @unique
   amount          Float
   remainingAmount Float
-  purchasedById   String
-  purchasedBy     User           @relation("PurchasedBy", fields: [purchasedById], references: [id], onDelete: Cascade)
+  purchasedById   String?
+  purchasedBy     User?          @relation("PurchasedBy", fields: [purchasedById], references: [id], onDelete: Cascade)
+  purchaserEmail  String         @default("")
   receivedById    String?
   receivedBy      User?          @relation("ReceivedBy", fields: [receivedById], references: [id])
   recipientEmail  String         @default("")

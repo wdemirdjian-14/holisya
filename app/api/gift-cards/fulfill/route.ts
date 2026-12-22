@@ -4,7 +4,8 @@ import { prisma } from '@/lib/db';
 import { stripe } from '@/lib/stripe';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { notifyAdmins } from '@/lib/notify';
-import { giftCardEmail } from '@/lib/emails';
+import { giftCardEmail, giftCardBuyerEmail } from '@/lib/emails';
+import { SITE_URL } from '@/lib/business';
 
 function generateGiftCardCode(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -28,14 +29,17 @@ export async function POST(request: Request) {
 
     const code = generateGiftCardCode();
     const amount = parseFloat(meta.amount ?? '0');
-    // Validité 6 mois
+    // Validité 12 mois
     const expiresAt = new Date();
-    expiresAt.setMonth(expiresAt.getMonth() + 6);
+    expiresAt.setMonth(expiresAt.getMonth() + 12);
 
+    const buyerEmail = String(meta.buyerEmail ?? '').trim();
     const giftCard = await prisma.giftCard.create({
       data: {
         code, amount, remainingAmount: amount,
-        purchasedById: meta.userId ?? '', recipientEmail: meta.recipientEmail ?? '',
+        purchasedById: meta.userId ? meta.userId : null,
+        purchaserEmail: buyerEmail,
+        recipientEmail: meta.recipientEmail ?? '',
         recipientName: meta.recipientName ?? '', personalMessage: meta.personalMessage ?? '',
         careType: meta.careType ?? '', stripePaymentId: sessionId,
         promoCodeUsed: meta.promoCode ?? '',
@@ -43,7 +47,7 @@ export async function POST(request: Request) {
       },
     });
 
-    // Jolie carte cadeau envoyée au destinataire (montant, validité 6 mois, message personnalisé)
+    // Jolie carte cadeau envoyée au destinataire (montant, validité 12 mois, message personnalisé)
     if (giftCard.recipientEmail) {
       await sendNotificationEmail({
         subject: 'Vous avez reçu une carte cadeau Holisya 🎁',
@@ -55,6 +59,20 @@ export async function POST(request: Request) {
           personalMessage: giftCard.personalMessage,
         }),
       });
+    }
+
+    // Confirmation à l'acheteuse + proposition de créer un compte (si achat invité).
+    if (buyerEmail) {
+      const buyerHasAccount = meta.userId
+        ? true
+        : !!(await prisma.user.findFirst({ where: { email: { equals: buyerEmail, mode: 'insensitive' } }, select: { id: true } }).catch(() => null));
+      const accountUrl = `${SITE_URL}/inscription?email=${encodeURIComponent(buyerEmail)}`;
+      await sendNotificationEmail({
+        subject: 'Votre carte cadeau Holisya 🎁',
+        recipientEmail: buyerEmail,
+        replyTo: 'contact@holisya.fr',
+        body: giftCardBuyerEmail({ code, amount, expiresAt, recipientName: giftCard.recipientName, hasAccount: buyerHasAccount, accountUrl }),
+      }).catch((e) => console.error('buyer gift email error', e));
     }
 
     if (meta.promoCode) {

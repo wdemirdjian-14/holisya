@@ -1133,7 +1133,7 @@ export default function AdminDashboard({ agendaOnly = false }: { agendaOnly?: bo
                   </div>
                   <div className="flex justify-between py-2 border-b border-[#F8F4EF]">
                     <span className="text-sm text-[#3B312D]/60">Acheté par</span>
-                    <span className="text-sm font-medium text-[#3B312D]">{modalData?.purchasedBy?.firstName ?? ''} {modalData?.purchasedBy?.lastName ?? ''} ({modalData?.purchasedBy?.email ?? ''})</span>
+                    <span className="text-sm font-medium text-[#3B312D]">{modalData?.purchasedBy ? `${modalData.purchasedBy.firstName ?? ''} ${modalData.purchasedBy.lastName ?? ''} (${modalData.purchasedBy.email ?? ''})` : (modalData?.purchaserEmail ? `${modalData.purchaserEmail} (invité)` : '—')}</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-[#F8F4EF]">
                     <span className="text-sm text-[#3B312D]/60">Destinataire</span>

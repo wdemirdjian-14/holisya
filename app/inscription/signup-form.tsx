@@ -15,6 +15,8 @@ export default function SignupForm() {
   const [ref, setRef] = useState('');
 
   useEffect(() => { const r = searchParams?.get('ref'); if (r) setRef(r.toUpperCase()); }, [searchParams]);
+  // Pré-remplit l'email depuis le lien reçu après un achat de carte cadeau (achat invité).
+  useEffect(() => { const e = searchParams?.get('email'); if (e) setForm((prev) => (prev.email ? prev : { ...prev, email: e })); }, [searchParams]);
 
   const update = (field: string, value: string) => setForm(prev => ({ ...prev, [field]: value }));
 

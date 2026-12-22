@@ -119,6 +119,28 @@ export function thankYouReviewEmail(opts: { firstName: string; serviceType?: str
   return emailShell('Merci pour votre visite 🌸', inner, { showContact: true });
 }
 
+/** Confirmation d'achat envoyée à l'acheteuse d'une carte cadeau (avec lien de création de compte si achat invité). */
+export function giftCardBuyerEmail(opts: { code: string; amount: number; expiresAt: Date; recipientName?: string; hasAccount: boolean; accountUrl: string }): string {
+  const validUntil = new Date(opts.expiresAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const inner = `
+    <p style="color:${C.ink};">Merci pour votre achat ! 🌸</p>
+    <p style="color:${C.ink};">Votre carte cadeau Holisya${opts.recipientName ? ` pour <strong>${opts.recipientName}</strong>` : ''} a bien été créée.</p>
+    <table role="presentation" width="100%" style="margin:16px 0;background:${C.cream};border-radius:12px;"><tr><td style="padding:16px 20px;text-align:center;">
+      <p style="margin:0 0 4px;color:${C.muted};font-size:12px;letter-spacing:2px;">CODE DE LA CARTE</p>
+      <p style="margin:0;color:${C.ink};font-size:20px;font-weight:bold;letter-spacing:1px;">${opts.code}</p>
+      <p style="margin:10px 0 0;color:${C.terraDeep};font-size:18px;font-weight:bold;">${opts.amount} €</p>
+      <p style="margin:4px 0 0;color:${C.muted};font-size:12px;">Valable jusqu'au ${validUntil}</p>
+    </td></tr></table>
+    ${opts.recipientName ? `<p style="color:${C.muted};font-size:13px;">Le destinataire reçoit sa carte par email s'il a été renseigné.</p>` : ''}
+    ${opts.hasAccount ? '' : `
+    <div style="background:${C.cream};border-radius:10px;padding:16px 18px;margin:16px 0;">
+      <p style="margin:0 0 10px;color:${C.ink};font-size:14px;"><strong>Créez votre compte</strong> pour retrouver vos cartes cadeaux, suivre leur solde et gérer vos rendez-vous.</p>
+      <div style="text-align:center;">${emailButton('Créer mon compte', opts.accountUrl)}</div>
+    </div>`}
+    <p style="color:${C.muted};font-size:13px;margin-top:14px;">Gardez ce code précieusement : il sera demandé lors de l'utilisation de la carte.</p>`;
+  return emailShell('Votre carte cadeau Holisya 🎁', inner, { showContact: true });
+}
+
 /** Jolie carte cadeau animée envoyée au destinataire (affiche le solde restant si `remaining` est fourni). */
 export function giftCardEmail(opts: { recipientName?: string; amount: number; code: string; expiresAt: Date; personalMessage?: string; fromName?: string; remaining?: number }): string {
   const validUntil = new Date(opts.expiresAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });

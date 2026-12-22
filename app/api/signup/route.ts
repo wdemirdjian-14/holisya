@@ -26,6 +26,13 @@ export async function POST(request: Request) {
     });
     await ensureReferralCode(user.id).catch(() => {});
 
+    // Rattache les cartes cadeaux achetées ou reçues en tant qu'invité avec cet email.
+    try {
+      const ci = { equals: user.email, mode: 'insensitive' as const };
+      await prisma.giftCard.updateMany({ where: { purchaserEmail: ci, purchasedById: null }, data: { purchasedById: user.id } });
+      await prisma.giftCard.updateMany({ where: { recipientEmail: ci, receivedById: null }, data: { receivedById: user.id } });
+    } catch (e) { console.error('gift card auto-link error', e); }
+
     // Send welcome email with -15€ discount code
     try {
       const htmlBody = `

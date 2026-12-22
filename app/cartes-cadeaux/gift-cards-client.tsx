@@ -1,28 +1,48 @@
 'use client';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Gift, Sparkles, Heart, Tag, Loader2, Check } from 'lucide-react';
 import { toast } from 'sonner';
 
 const presets = [50, 100, 200];
-const careTypes = ['Soin Kobido', 'Drainage Lymphatique', 'Coaching Nutrition', 'Au choix du bénéficiaire'];
 
 export default function GiftCardsClient() {
   const { data: session } = useSession() || {};
-  const router = useRouter();
   const [amount, setAmount] = useState(100);
   const [customAmount, setCustomAmount] = useState('');
   const [isCustom, setIsCustom] = useState(false);
+  const [buyerEmail, setBuyerEmail] = useState('');
   const [recipientName, setRecipientName] = useState('');
   const [recipientEmail, setRecipientEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [careType, setCareType] = useState('Au choix du bénéficiaire');
+  const [careType, setCareType] = useState('');
+  const [services, setServices] = useState<{ name: string; price: number }[]>([]);
   const [promoCode, setPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+
+  // Pré-remplit l'email si l'acheteuse est déjà connectée.
+  useEffect(() => {
+    const e = (session?.user as any)?.email;
+    if (e && !buyerEmail) setBuyerEmail(e);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
+
+  // Charge les soins (nom + prix) pour proposer un tarif selon le type de soin choisi.
+  useEffect(() => {
+    fetch('/api/services').then((r) => r.json())
+      .then((d) => setServices((d?.services ?? []).map((s: any) => ({ name: s?.name ?? '', price: Number(s?.price ?? 0) })).filter((s: any) => s.name)))
+      .catch(() => {});
+  }, []);
+
+  // Choix d'un soin → propose son tarif (montant éditable, tarif libre conservé).
+  const onSelectCare = (name: string) => {
+    setCareType(name);
+    const svc = services.find((s) => s.name === name);
+    if (svc && svc.price > 0) { setIsCustom(true); setCustomAmount(String(svc.price)); }
+  };
 
   const finalAmount = isCustom ? (parseFloat(customAmount) || 0) : amount;
   const discount = promoApplied ? (promoApplied.type === 'percentage' ? finalAmount * (promoApplied.value ?? 0) / 100 : (promoApplied.value ?? 0)) : 0;
@@ -39,13 +59,13 @@ export default function GiftCardsClient() {
   };
 
   const handlePurchase = async () => {
-    if (!session?.user) { router.push('/connexion'); return; }
     if (finalAmount < 10) { toast.error('Montant minimum : 10€'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyerEmail.trim())) { toast.error('Indiquez votre email pour recevoir la carte'); return; }
     setLoading(true);
     try {
       const res = await fetch('/api/gift-cards/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: finalAmount, recipientName, recipientEmail, personalMessage: message, careType, promoCode: promoApplied ? promoCode : '' }),
+        body: JSON.stringify({ amount: finalAmount, buyerEmail: buyerEmail.trim(), recipientName, recipientEmail, personalMessage: message, careType, promoCode: promoApplied ? promoCode : '' }),
       });
       const data = await res.json();
       if (data?.url) { window.location.href = data.url; }
@@ -108,17 +128,25 @@ export default function GiftCardsClient() {
                 )}
               </div>
               <div>
-                <label className="text-sm font-medium text-[#3B312D]">Type de soin</label>
-                <select value={careType} onChange={(e: any) => setCareType(e.target?.value ?? '')}
+                <label className="text-sm font-medium text-[#3B312D]">Type de soin <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
+                <select value={careType} onChange={(e: any) => onSelectCare(e.target?.value ?? '')}
                   className="w-full mt-2 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]">
-                  {careTypes.map((c: string) => <option key={c} value={c}>{c}</option>)}
+                  <option value="">Au choix du bénéficiaire</option>
+                  {services.map((s) => <option key={s.name} value={s.name}>{s.name}{s.price > 0 ? ` — ${s.price}€` : ''}</option>)}
                 </select>
+                <p className="text-[11px] text-[#3B312D]/40 mt-1">Choisir un soin propose son tarif — vous pouvez toujours mettre un montant libre.</p>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-[#3B312D]">Votre email</label>
+                <input type="email" value={buyerEmail} onChange={(e: any) => setBuyerEmail(e.target?.value ?? '')} placeholder="pour recevoir la carte et votre reçu"
+                  className="w-full mt-2 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" />
+                <p className="text-[11px] text-[#3B312D]/40 mt-1">Aucun compte nécessaire pour acheter — vous pourrez en créer un après, d'un clic, depuis l'email reçu.</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div><label className="text-sm font-medium text-[#3B312D]">Nom du destinataire</label>
+                <div><label className="text-sm font-medium text-[#3B312D]">Nom du destinataire <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
                   <input type="text" value={recipientName} onChange={(e: any) => setRecipientName(e.target?.value ?? '')} className="w-full mt-2 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" /></div>
-                <div><label className="text-sm font-medium text-[#3B312D]">Email du destinataire</label>
-                  <input type="email" value={recipientEmail} onChange={(e: any) => setRecipientEmail(e.target?.value ?? '')} className="w-full mt-2 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" /></div>
+                <div><label className="text-sm font-medium text-[#3B312D]">Email du destinataire <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
+                  <input type="email" value={recipientEmail} onChange={(e: any) => setRecipientEmail(e.target?.value ?? '')} placeholder="laissez vide pour l'offrir vous-même" className="w-full mt-2 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" /></div>
               </div>
               <div><label className="text-sm font-medium text-[#3B312D]">Message personnalisé</label>
                 <textarea value={message} onChange={(e: any) => setMessage(e.target?.value ?? '')} rows={3}

@@ -8,10 +8,15 @@ import { prisma } from '@/lib/db';
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });
     const body = await request.json();
-    const { amount, recipientName, recipientEmail, personalMessage, careType, promoCode } = body ?? {};
+    const { amount, buyerEmail, recipientName, recipientEmail, personalMessage, careType, promoCode } = body ?? {};
     if (!amount || amount < 10) return NextResponse.json({ error: 'Montant invalide' }, { status: 400 });
+    // Achat invité : l'email de l'acheteuse sert à l'envoi de la carte + au rattachement du compte.
+    const sessionEmail = (session?.user as any)?.email ?? '';
+    const purchaserEmail = String(buyerEmail || sessionEmail || '').trim();
+    if (!purchaserEmail || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(purchaserEmail)) {
+      return NextResponse.json({ error: 'Email invalide' }, { status: 400 });
+    }
 
     let finalAmount = amount;
     let promoUsed = '';
@@ -28,9 +33,10 @@ export async function POST(request: Request) {
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items: [{ price_data: { currency: 'eur', product_data: { name: `Carte Cadeau Holisya - ${amount}€`, description: `Pour ${recipientName || 'un proche'}` }, unit_amount: Math.round(finalAmount * 100) }, quantity: 1 }],
+      customer_email: purchaserEmail,
       success_url: `${origin}/cartes-cadeaux/succes?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/cartes-cadeaux`,
-      metadata: { type: 'gift_card', userId: (session.user as any)?.id ?? '', amount: String(amount), recipientName: recipientName ?? '', recipientEmail: recipientEmail ?? '', personalMessage: personalMessage ?? '', careType: careType ?? '', promoCode: promoUsed },
+      metadata: { type: 'gift_card', userId: (session?.user as any)?.id ?? '', buyerEmail: purchaserEmail, amount: String(amount), recipientName: recipientName ?? '', recipientEmail: recipientEmail ?? '', personalMessage: personalMessage ?? '', careType: careType ?? '', promoCode: promoUsed },
     });
 
     return NextResponse.json({ url: checkoutSession?.url ?? '' });
