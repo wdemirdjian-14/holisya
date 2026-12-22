@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { Gift, Sparkles, Heart, Tag, Loader2, Check } from 'lucide-react';
+import { Gift, Sparkles, Heart, Tag, Loader2, Check, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
 const presets = [50, 100, 200];
@@ -22,6 +22,44 @@ export default function GiftCardsClient() {
   const [promoCode, setPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  // Vérification d'email (optionnelle, non bloquante)
+  const [verifyStep, setVerifyStep] = useState<'idle' | 'sent' | 'verified'>('idle');
+  const [codeInput, setCodeInput] = useState('');
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [resendIn, setResendIn] = useState(0);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setInterval(() => setResendIn((s) => (s <= 1 ? 0 : s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [resendIn]);
+
+  const sendCode = async () => {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyerEmail.trim())) { toast.error('Indiquez d\'abord votre email'); return; }
+    setVerifyBusy(true);
+    try {
+      const res = await fetch('/api/account/verify/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: buyerEmail.trim() }) });
+      const d = await res.json();
+      if (d?.hasAccount) { toast.info('Vous avez déjà un compte avec cet email — connectez-vous pour retrouver vos cartes.'); }
+      else if (res.ok && d?.sent) { setVerifyStep('sent'); setCodeInput(''); setResendIn(30); toast.success('Code envoyé par email'); }
+      else toast.error(d?.error ?? 'Erreur');
+    } catch { toast.error('Erreur'); }
+    setVerifyBusy(false);
+  };
+
+  const confirmCode = async () => {
+    if (!codeInput.trim()) { toast.error('Saisissez le code reçu'); return; }
+    setVerifyBusy(true);
+    try {
+      const res = await fetch('/api/account/verify/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: buyerEmail.trim(), code: codeInput.trim() }) });
+      const d = await res.json();
+      if (res.ok && d?.verified) { setVerifyStep('verified'); toast.success('Email vérifié !'); }
+      else toast.error(d?.error ?? 'Code incorrect');
+    } catch { toast.error('Erreur'); }
+    setVerifyBusy(false);
+  };
+
+  const resetVerify = () => { setVerifyStep('idle'); setCodeInput(''); setResendIn(0); };
 
   // Pré-remplit l'email si l'acheteuse est déjà connectée.
   useEffect(() => {
@@ -109,16 +147,16 @@ export default function GiftCardsClient() {
             </motion.div>
             <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="space-y-6">
               <div>
-                <label className="text-sm font-medium text-[#3B312D]">Montant</label>
+                <label className="text-sm font-medium text-[#3B312D]">Montant de la carte</label>
                 <div className="flex gap-3 mt-2 flex-wrap">
                   {presets.map((p: number) => (
-                    <button key={p} onClick={() => { setAmount(p); setIsCustom(false); }}
-                      className={`px-5 py-3 rounded-lg font-medium text-sm transition-all ${!isCustom && amount === p ? 'bg-[#C98F79] text-white shadow-sm' : 'bg-[#F8F4EF] text-[#3B312D] hover:bg-[#C98F79]/10'}`}>
+                    <button key={p} onClick={() => { setAmount(p); setIsCustom(false); setCareType(''); }}
+                      className={`px-5 py-3 rounded-lg font-medium text-sm transition-all ${!isCustom && !careType && amount === p ? 'bg-[#C98F79] text-white shadow-sm' : 'bg-[#F8F4EF] text-[#3B312D] hover:bg-[#C98F79]/10'}`}>
                       {p}€
                     </button>
                   ))}
-                  <button onClick={() => setIsCustom(true)}
-                    className={`px-5 py-3 rounded-lg font-medium text-sm transition-all ${isCustom ? 'bg-[#C98F79] text-white shadow-sm' : 'bg-[#F8F4EF] text-[#3B312D] hover:bg-[#C98F79]/10'}`}>
+                  <button onClick={() => { setIsCustom(true); setCareType(''); }}
+                    className={`px-5 py-3 rounded-lg font-medium text-sm transition-all ${isCustom && !careType ? 'bg-[#C98F79] text-white shadow-sm' : 'bg-[#F8F4EF] text-[#3B312D] hover:bg-[#C98F79]/10'}`}>
                     Montant libre
                   </button>
                 </div>
@@ -126,21 +164,61 @@ export default function GiftCardsClient() {
                   <input type="number" min={10} value={customAmount} onChange={(e: any) => setCustomAmount(e.target?.value ?? '')}
                     placeholder="Montant en € (min. 10€)" className="w-full mt-3 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" />
                 )}
-              </div>
-              <div>
-                <label className="text-sm font-medium text-[#3B312D]">Type de soin <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
-                <select value={careType} onChange={(e: any) => onSelectCare(e.target?.value ?? '')}
-                  className="w-full mt-2 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]">
-                  <option value="">Au choix du bénéficiaire</option>
-                  {services.map((s) => <option key={s.name} value={s.name}>{s.name}{s.price > 0 ? ` — ${s.price}€` : ''}</option>)}
-                </select>
-                <p className="text-[11px] text-[#3B312D]/40 mt-1">Choisir un soin propose son tarif — vous pouvez toujours mettre un montant libre.</p>
+                {services.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-xs text-[#3B312D]/50 mb-1.5">ou sélectionnez un soin à offrir</p>
+                    <select value={careType} onChange={(e: any) => onSelectCare(e.target?.value ?? '')}
+                      className="w-full px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]">
+                      <option value="">Choisir un soin…</option>
+                      {services.map((s) => <option key={s.name} value={s.name}>{s.name}{s.price > 0 ? ` — ${s.price}€` : ''}</option>)}
+                    </select>
+                    <p className="text-[11px] text-[#3B312D]/40 mt-1">Le montant de la carte est ajusté au tarif du soin — modifiable librement.</p>
+                  </div>
+                )}
               </div>
               <div>
                 <label className="text-sm font-medium text-[#3B312D]">Votre email</label>
-                <input type="email" value={buyerEmail} onChange={(e: any) => setBuyerEmail(e.target?.value ?? '')} placeholder="pour recevoir la carte et votre reçu"
+                <input type="email" value={buyerEmail} onChange={(e: any) => { setBuyerEmail(e.target?.value ?? ''); if (verifyStep !== 'idle') resetVerify(); }} placeholder="pour recevoir la carte et votre reçu"
                   className="w-full mt-2 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D]" />
                 <p className="text-[11px] text-[#3B312D]/40 mt-1">Aucun compte nécessaire pour acheter — vous pourrez en créer un après, d'un clic, depuis l'email reçu.</p>
+
+                {/* Vérification d'email — optionnelle, non bloquante */}
+                {verifyStep === 'verified' ? (
+                  <div className="mt-2 flex items-center gap-2 text-sm text-[#AAB7A0] bg-[#AAB7A0]/10 rounded-lg px-3 py-2">
+                    <Check size={15} /> Email vérifié — votre carte est sécurisée.
+                  </div>
+                ) : (
+                  <div className="mt-2 bg-[#F8F4EF] rounded-lg p-3">
+                    {verifyStep === 'idle' ? (
+                      <div className="flex items-center justify-between gap-3 flex-wrap">
+                        <p className="text-xs text-[#3B312D]/60 flex items-center gap-1.5"><ShieldCheck size={14} className="text-[#AAB7A0] flex-none" />Vérifiez votre email pour ne pas perdre votre carte <span className="text-[#3B312D]/40">(facultatif)</span></p>
+                        <button type="button" onClick={sendCode} disabled={verifyBusy}
+                          className="px-3 py-1.5 bg-[#AAB7A0] text-white text-xs font-medium rounded-lg hover:bg-[#96a58c] transition-all disabled:opacity-50 flex items-center gap-1.5">
+                          {verifyBusy && <Loader2 size={12} className="animate-spin" />}Envoyer un code
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <p className="text-xs text-[#3B312D]/60">Entrez le code reçu à <strong>{buyerEmail}</strong> :</p>
+                        <div className="flex gap-2">
+                          <input value={codeInput} onChange={(e: any) => setCodeInput((e.target?.value ?? '').replace(/\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} placeholder="Code à 6 chiffres"
+                            className="flex-1 px-3 py-2 text-sm border border-[#F8F4EF] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#C98F79]/30 text-[#3B312D] tracking-widest" />
+                          <button type="button" onClick={confirmCode} disabled={verifyBusy || codeInput.length < 6}
+                            className="px-4 py-2 bg-[#C98F79] text-white text-sm font-medium rounded-lg hover:bg-[#b87d68] transition-all disabled:opacity-50 flex items-center gap-1.5">
+                            {verifyBusy && <Loader2 size={12} className="animate-spin" />}Valider
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-4 text-[11px]">
+                          <button type="button" onClick={resetVerify} className="text-[#C98F79] underline hover:text-[#b87d68]">Changer l'email</button>
+                          <button type="button" onClick={sendCode} disabled={resendIn > 0 || verifyBusy}
+                            className="text-[#C98F79] underline hover:text-[#b87d68] disabled:no-underline disabled:text-[#3B312D]/30">
+                            {resendIn > 0 ? `Renvoyer le code (${resendIn}s)` : 'Renvoyer le code'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div><label className="text-sm font-medium text-[#3B312D]">Nom du destinataire <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>

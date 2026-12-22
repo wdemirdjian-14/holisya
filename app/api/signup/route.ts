@@ -11,7 +11,9 @@ export async function POST(request: Request) {
     const { email, password, firstName, lastName, phone, city, postalCode, ref } = body ?? {};
     if (!email || !password) return NextResponse.json({ error: 'Email et mot de passe requis' }, { status: 400 });
     const existing = await prisma.user.findUnique({ where: { email: email?.toLowerCase?.() ?? '' } });
-    if (existing) return NextResponse.json({ error: 'Un compte existe déjà avec cet email' }, { status: 400 });
+    // Un compte COMPLET (avec mot de passe) existe déjà → refus. Un compte « en attente » (sans mot de passe,
+    // créé via la vérification d'email d'un achat invité) est finalisé ici.
+    if (existing && existing.password) return NextResponse.json({ error: 'Un compte existe déjà avec cet email' }, { status: 400 });
 
     // Parrainage : rattacher au parrain si le code est valide.
     let referredById: string | undefined;
@@ -21,9 +23,11 @@ export async function POST(request: Request) {
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    const user = await prisma.user.create({
-      data: { email: email.toLowerCase(), password: hashedPassword, firstName: firstName ?? '', lastName: lastName ?? '', phone: phone ?? '', city: city ?? '', postalCode: postalCode ?? '', referredById },
-    });
+    const user = existing
+      ? await prisma.user.update({ where: { id: existing.id }, data: { password: hashedPassword, emailVerified: true, firstName: firstName ?? existing.firstName, lastName: lastName ?? existing.lastName, phone: phone ?? existing.phone, city: city ?? existing.city, postalCode: postalCode ?? existing.postalCode, ...(referredById && !existing.referredById ? { referredById } : {}) } })
+      : await prisma.user.create({
+          data: { email: email.toLowerCase(), password: hashedPassword, emailVerified: true, firstName: firstName ?? '', lastName: lastName ?? '', phone: phone ?? '', city: city ?? '', postalCode: postalCode ?? '', referredById },
+        });
     await ensureReferralCode(user.id).catch(() => {});
 
     // Rattache les cartes cadeaux achetées ou reçues en tant qu'invité avec cet email.

@@ -119,6 +119,17 @@ export function thankYouReviewEmail(opts: { firstName: string; serviceType?: str
   return emailShell('Merci pour votre visite 🌸', inner, { showContact: true });
 }
 
+/** Code de vérification d'email (6 chiffres). */
+export function verificationCodeEmail(opts: { code: string }): string {
+  const inner = `
+    <p style="color:${C.ink};">Voici votre code de vérification :</p>
+    <div style="text-align:center;margin:20px 0;">
+      <span style="display:inline-block;background:${C.cream};color:${C.ink};font-size:30px;font-weight:bold;letter-spacing:8px;padding:16px 26px;border-radius:12px;">${opts.code}</span>
+    </div>
+    <p style="color:${C.muted};font-size:13px;">Saisissez ce code sur la page pour vérifier votre email. Il est valable 15 minutes. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.</p>`;
+  return emailShell('Vérification de votre email', inner, { showContact: true });
+}
+
 /** Confirmation d'achat envoyée à l'acheteuse d'une carte cadeau (avec lien de création de compte si achat invité). */
 export function giftCardBuyerEmail(opts: { code: string; amount: number; expiresAt: Date; recipientName?: string; hasAccount: boolean; accountUrl: string }): string {
   const validUntil = new Date(opts.expiresAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
