@@ -3,7 +3,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { LayoutDashboard, Users, Calendar, Gift, Crown, Tag, FileText, MessageSquare, BarChart3, Loader2, Euro, TrendingUp, Download, Bell, Search, Plus, Edit, Trash2, X, Check, Eye, Send, Minus, ShoppingBag, Image as ImageIcon, Mail, Type, Video, CalendarPlus, Settings, Lock } from 'lucide-react';
+import { LayoutDashboard, Users, Calendar, Gift, Crown, Tag, FileText, MessageSquare, BarChart3, Loader2, Euro, TrendingUp, Download, Bell, Search, Plus, Edit, Trash2, X, Check, Eye, Send, Minus, ShoppingBag, Image as ImageIcon, Mail, Type, Video, CalendarPlus, Settings, Lock, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import dynamic from 'next/dynamic';
 import ClientPicker from './client-picker';
@@ -75,6 +75,7 @@ export default function AdminDashboard({ agendaOnly = false }: { agendaOnly?: bo
   const [importingContacts, setImportingContacts] = useState(false);
   const [importResult, setImportResult] = useState<any>(null);
   const [deductAmount, setDeductAmount] = useState('');
+  const [createdCard, setCreatedCard] = useState<any>(null);
   const [detailClientId, setDetailClientId] = useState<string | null>(null);
 
   const importContacts = async (file: File | undefined) => {
@@ -140,6 +141,20 @@ export default function AdminDashboard({ agendaOnly = false }: { agendaOnly?: bo
       const res = await fetch(`/api/admin/${endpoint}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       if (res.ok) { toast.success('Enregistré'); setShowModal(null); refreshData(); }
       else { const err = await res.json(); toast.error(err?.error ?? 'Erreur'); }
+    } catch { toast.error('Erreur'); }
+    setSaving(false);
+  };
+
+  // Création d'une carte cadeau (dont carte vendue en boutique) : affiche le code généré à reporter sur la carte physique.
+  const createGiftCard = async () => {
+    const amt = parseFloat(modalData?.amount ?? '0');
+    if (!amt || amt <= 0) { toast.error('Indiquez un montant'); return; }
+    setSaving(true);
+    try {
+      const res = await fetch('/api/admin/giftcards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(modalData) });
+      const d = await res.json();
+      if (res.ok && d?.giftCard) { setCreatedCard(d.giftCard); toast.success('Carte cadeau créée'); refreshData(); }
+      else toast.error(d?.error ?? 'Erreur');
     } catch { toast.error('Erreur'); }
     setSaving(false);
   };
@@ -809,7 +824,7 @@ export default function AdminDashboard({ agendaOnly = false }: { agendaOnly?: bo
         <div>
           <div className="flex items-center justify-between mb-6 gap-4">
             <h2 className="font-playfair text-xl font-semibold text-[#3B312D]">Cartes Cadeaux</h2>
-            <button onClick={() => { setModalData({ purchaserEmail: '', purchaserFirstName: '', purchaserLastName: '', amount: 50, paymentMethod: 'CASH', recipientName: '', recipientEmail: '', careType: '', personalMessage: '' }); setShowModal('add-giftcard'); }}
+            <button onClick={() => { setCreatedCard(null); setModalData({ purchaserEmail: '', purchaserFirstName: '', purchaserLastName: '', amount: 50, paymentMethod: 'CASH', recipientName: '', recipientEmail: '', careType: '', personalMessage: '' }); setShowModal('add-giftcard'); }}
               className="px-4 py-2 bg-[#C98F79] text-white text-sm rounded-lg flex items-center gap-2"><Plus size={14} />Nouvelle carte</button>
           </div>
           <div className="relative mb-6"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#3B312D]/30" />
@@ -1080,7 +1095,7 @@ export default function AdminDashboard({ agendaOnly = false }: { agendaOnly?: bo
       {activeTab === 'settings' && <SettingsTab />}
 
       {/* Fiche client 360° */}
-      {detailClientId && <ClientDetail clientId={detailClientId} onClose={() => { setDetailClientId(null); refreshData(); }} onEdit={(client) => { setDetailClientId(null); setModalData(client); setShowModal('edit-client'); }} />}
+      {detailClientId && <ClientDetail clientId={detailClientId} onClose={() => { setDetailClientId(null); refreshData(); }} onEdit={(client) => { setDetailClientId(null); setModalData(client); setShowModal('edit-client'); }} onCreateGiftCard={(client) => { setDetailClientId(null); setCreatedCard(null); setModalData({ purchaserEmail: client?.email ?? '', purchaserFirstName: client?.firstName ?? '', purchaserLastName: client?.lastName ?? '', amount: 50, paymentMethod: 'CASH', recipientName: '', recipientEmail: '', careType: '', personalMessage: '' }); setShowModal('add-giftcard'); }} />}
 
       {/* Modals */}
       {showModal && (
@@ -1220,32 +1235,55 @@ export default function AdminDashboard({ agendaOnly = false }: { agendaOnly?: bo
             )}
 
             {/* Add Gift Card Modal */}
-            {showModal === 'add-giftcard' && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div><label className="text-sm font-medium text-[#3B312D]/70">Prénom acheteur</label>
-                    <input value={modalData?.purchaserFirstName ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), purchaserFirstName: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
-                  <div><label className="text-sm font-medium text-[#3B312D]/70">Nom acheteur</label>
-                    <input value={modalData?.purchaserLastName ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), purchaserLastName: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
+            {showModal === 'add-giftcard' && (createdCard ? (
+              <div className="space-y-4 text-center">
+                <div className="w-14 h-14 bg-[#AAB7A0]/20 rounded-full flex items-center justify-center mx-auto"><Check size={26} className="text-[#AAB7A0]" /></div>
+                <h3 className="font-playfair text-lg font-semibold text-[#3B312D]">Carte cadeau créée</h3>
+                <p className="text-sm text-[#3B312D]/60">Reportez ce code sur la carte physique :</p>
+                <div className="bg-[#F8F4EF] rounded-xl p-5">
+                  <div className="flex items-center justify-center gap-2">
+                    <span className="font-mono text-xl font-bold text-[#3B312D] tracking-wide">{createdCard?.code}</span>
+                    <button onClick={() => { navigator.clipboard?.writeText?.(createdCard?.code ?? ''); toast.success('Code copié'); }} className="p-1.5 rounded hover:bg-[#C98F79]/10"><Copy size={16} className="text-[#C98F79]" /></button>
+                  </div>
+                  <p className="text-sm text-[#3B312D]/60 mt-2">Montant : <strong>{createdCard?.amount ?? 0}€</strong> · Solde : {createdCard?.remainingAmount ?? 0}€ · valable 12 mois</p>
+                  {createdCard?.recipientEmail && <p className="text-xs text-[#AAB7A0] mt-1">Carte envoyée par email à {createdCard.recipientEmail}</p>}
                 </div>
-                <div><label className="text-sm font-medium text-[#3B312D]/70">Email acheteur</label>
-                  <input type="email" value={modalData?.purchaserEmail ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), purchaserEmail: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" placeholder="Si le compte n'existe pas, il sera créé et un email d'invitation envoyé" /></div>
+                <div className="flex gap-2">
+                  <button onClick={() => { setModalData({ purchaserEmail: '', purchaserFirstName: '', purchaserLastName: '', amount: 50, paymentMethod: 'CASH', recipientName: '', recipientEmail: '', careType: '', personalMessage: '' }); setCreatedCard(null); }}
+                    className="flex-1 py-2.5 bg-white border border-[#C98F79]/40 text-[#C98F79] text-sm font-medium rounded-lg hover:bg-[#C98F79]/5">Nouvelle carte</button>
+                  <button onClick={() => { setShowModal(null); setCreatedCard(null); }}
+                    className="flex-1 py-2.5 bg-[#C98F79] text-white text-sm font-medium rounded-lg hover:bg-[#b87d68]">Terminé</button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <p className="text-xs text-[#3B312D]/60 bg-[#F8F4EF] rounded-lg p-3">Carte vendue en boutique : indiquez le <strong>montant</strong> et l'<strong>encaissement</strong>, un <strong>code</strong> sera généré à reporter sur la carte physique. L'email acheteur est facultatif.</p>
                 <div className="grid grid-cols-2 gap-4">
                   <div><label className="text-sm font-medium text-[#3B312D]/70">Montant (€)</label>
                     <input type="number" min={1} step="0.01" value={modalData?.amount ?? 50} onChange={(e: any) => setModalData({...(modalData ?? {}), amount: e.target?.value ?? '50'})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
                   <div><label className="text-sm font-medium text-[#3B312D]/70">Encaissement</label>
                     <select value={modalData?.paymentMethod ?? 'CASH'} onChange={(e: any) => setModalData({...(modalData ?? {}), paymentMethod: e.target?.value ?? 'CASH'})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]">
-                      <option value="CASH">Espèces</option><option value="CARD">Carte bleue</option><option value="GIFT_CARD">Carte cadeau</option><option value="OFFERT">Offerte (ne pas encaisser)</option></select>
-                    <p className="text-xs text-[#3B312D]/45 mt-1">Si un email destinataire est renseigné, la jolie carte lui est envoyée automatiquement.</p></div>
+                      <option value="CASH">Espèces</option><option value="CARD">Carte bleue</option><option value="GIFT_CARD">Carte cadeau</option><option value="OFFERT">Offerte (ne pas encaisser)</option></select></div>
                 </div>
-                <div><label className="text-sm font-medium text-[#3B312D]/70">Nom destinataire (optionnel)</label>
-                  <input value={modalData?.recipientName ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), recipientName: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
-                <div><label className="text-sm font-medium text-[#3B312D]/70">Type de soin (optionnel)</label>
-                  <input value={modalData?.careType ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), careType: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
-                <button onClick={() => handleSave('giftcards', modalData, 'POST')} disabled={saving}
-                  className="w-full py-3 bg-[#C98F79] text-white font-medium rounded-lg disabled:opacity-50">{saving ? 'Enregistrement...' : 'Créer la carte cadeau'}</button>
+                <div><label className="text-sm font-medium text-[#3B312D]/70">Email acheteur <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
+                  <input type="email" value={modalData?.purchaserEmail ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), purchaserEmail: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" placeholder="laissez vide pour une carte physique anonyme" /></div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div><label className="text-sm font-medium text-[#3B312D]/70">Prénom acheteur <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
+                    <input value={modalData?.purchaserFirstName ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), purchaserFirstName: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
+                  <div><label className="text-sm font-medium text-[#3B312D]/70">Nom acheteur <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
+                    <input value={modalData?.purchaserLastName ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), purchaserLastName: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div><label className="text-sm font-medium text-[#3B312D]/70">Nom destinataire <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
+                    <input value={modalData?.recipientName ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), recipientName: e.target?.value ?? ''})} className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
+                  <div><label className="text-sm font-medium text-[#3B312D]/70">Email destinataire <span className="text-xs font-normal text-[#3B312D]/40">(facultatif)</span></label>
+                    <input type="email" value={modalData?.recipientEmail ?? ''} onChange={(e: any) => setModalData({...(modalData ?? {}), recipientEmail: e.target?.value ?? ''})} placeholder="pour envoyer la carte par email" className="w-full mt-1 px-4 py-3 text-sm border border-[#F8F4EF] rounded-lg bg-[#F8F4EF]/50 text-[#3B312D]" /></div>
+                </div>
+                <p className="text-xs text-[#3B312D]/45 -mt-1">Si un email destinataire est renseigné, la jolie carte lui est envoyée automatiquement.</p>
+                <button onClick={createGiftCard} disabled={saving}
+                  className="w-full py-3 bg-[#C98F79] text-white font-medium rounded-lg disabled:opacity-50">{saving ? 'Création...' : 'Créer la carte cadeau'}</button>
               </div>
-            )}
+            ))}
 
             {/* Promo Modal */}
             {(showModal === 'add-promo' || showModal === 'edit-promo') && (

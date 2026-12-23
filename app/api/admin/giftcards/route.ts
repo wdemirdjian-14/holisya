@@ -22,19 +22,25 @@ export async function POST(req: NextRequest) {
     if (!session?.user || (session.user as any)?.role !== 'ADMIN') return NextResponse.json({ error: 'Non autorisé' }, { status: 403 });
     const data = await req.json();
     const amount = parseFloat(data?.amount ?? '0');
-    if (!data?.purchaserEmail || !amount || amount <= 0) return NextResponse.json({ error: 'Email acheteur et montant requis' }, { status: 400 });
+    if (!amount || amount <= 0) return NextResponse.json({ error: 'Montant requis' }, { status: 400 });
     // OFFERT = carte offerte par l'institut (ne pas encaisser)
     if (!['CASH', 'CARD', 'GIFT_CARD', 'OFFERT'].includes(data?.paymentMethod)) return NextResponse.json({ error: 'Mode d\'encaissement invalide' }, { status: 400 });
 
-    const { user } = await findOrCreateUserByEmail({
-      email: data.purchaserEmail,
-      firstName: data?.purchaserFirstName ?? '',
-      lastName: data?.purchaserLastName ?? '',
-    });
+    // Carte vendue en boutique : l'email acheteur est facultatif (carte physique anonyme).
+    const purchaserEmail = (data?.purchaserEmail ?? '').trim();
+    let purchaserUserId: string | null = null;
+    if (purchaserEmail) {
+      const { user } = await findOrCreateUserByEmail({
+        email: purchaserEmail,
+        firstName: data?.purchaserFirstName ?? '',
+        lastName: data?.purchaserLastName ?? '',
+      });
+      purchaserUserId = user.id;
+    }
 
-    // Validité 6 mois
+    // Validité 12 mois
     const expiresAt = new Date();
-    expiresAt.setMonth(expiresAt.getMonth() + 6);
+    expiresAt.setMonth(expiresAt.getMonth() + 12);
 
     // Si le destinataire a déjà un compte, on lui associe la carte automatiquement.
     let receivedById: string | undefined;
@@ -49,7 +55,8 @@ export async function POST(req: NextRequest) {
         code: generateGiftCardCode(),
         amount,
         remainingAmount: amount,
-        purchasedById: user.id,
+        purchasedById: purchaserUserId,
+        purchaserEmail,
         receivedById,
         recipientName: data?.recipientName ?? '',
         recipientEmail,

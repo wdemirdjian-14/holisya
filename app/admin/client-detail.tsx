@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 const PAY_LABEL: Record<string, string> = { CASH: 'Espèces', CARD: 'CB', GIFT_CARD: 'Carte cadeau' };
 
-export default function ClientDetail({ clientId, onClose, onEdit }: { clientId: string; onClose: () => void; onEdit?: (client: any) => void }) {
+export default function ClientDetail({ clientId, onClose, onEdit, onCreateGiftCard }: { clientId: string; onClose: () => void; onEdit?: (client: any) => void; onCreateGiftCard?: (client: any) => void }) {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState('');
@@ -69,7 +69,10 @@ export default function ClientDetail({ clientId, onClose, onEdit }: { clientId: 
       <div className="bg-[#F8F4EF] w-full sm:max-w-2xl sm:rounded-2xl min-h-full sm:min-h-0 sm:max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-white px-5 py-4 flex items-center justify-between border-b border-[#F8F4EF] z-10">
           <h3 className="font-playfair text-lg font-semibold text-[#3B312D]">Fiche client</h3>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap justify-end">
+            {c && onCreateGiftCard && (
+              <button onClick={() => onCreateGiftCard(c)} className="px-3 py-1.5 rounded-lg bg-white border border-[#C98F79]/40 text-[#C98F79] text-sm font-medium flex items-center gap-1.5 hover:bg-[#C98F79]/5"><Gift size={14} />Carte cadeau</button>
+            )}
             {c && onEdit && (
               <button onClick={() => onEdit(c)} className="px-3 py-1.5 rounded-lg bg-[#C98F79] text-white text-sm font-medium flex items-center gap-1.5 hover:bg-[#b87d68]"><Pencil size={14} />Modifier</button>
             )}
